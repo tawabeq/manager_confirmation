@@ -15,7 +15,7 @@
       --muted:#a9b4c6;
       --danger:#c0625c;
     }
-    html, body { height:100%; margin:0; }
+    html, body { margin:0; }
     body {
       background:radial-gradient(circle at top, #1d304e, var(--navy) 65%);
       font-family:'IBM Plex Sans Arabic', Tajawal, Tahoma, Arial, sans-serif;
@@ -24,7 +24,6 @@
       align-items:center;
       justify-content:center;
       min-height:100vh;
-      height:auto;
       padding:16px;
       box-sizing:border-box;
     }
@@ -51,6 +50,7 @@
     }
     h1 { font-size:23px; margin:0 0 22px; }
     h2 { font-size:13px; color:var(--gold); margin:0 0 8px; }
+    section[hidden] { display:none; }
 
     .steps { display:flex; align-items:center; gap:10px; margin-bottom:24px; font-size:13px; }
     .step { display:flex; align-items:center; gap:8px; }
@@ -80,8 +80,12 @@
     .row { display:flex; justify-content:space-between; gap:12px; padding:12px 0; font-size:14px; }
     .row + .row { border-top:1px solid var(--line); }
     .row[hidden] { display:none; }
-    .label { color:var(--muted); }
+    .label { color:var(--muted); flex-shrink:0; }
     .value { font-weight:bold; word-break:break-word; min-width:0; }
+    /* Long text sits under its label */
+    .row.stack { flex-direction:column; gap:6px; }
+    .row.stack[hidden] { display:none; }
+    .stack .value { font-weight:normal; line-height:1.8; white-space:pre-wrap; }
 
     #question { font-size:15px; line-height:1.8; color:var(--muted); margin:0 0 22px; }
 
@@ -142,6 +146,28 @@
         </div>
       </section>
 
+      <section id="request" hidden>
+        <h2 id="requestTitle"></h2>
+        <div class="details">
+          <div class="row" data-param="service_type" hidden>
+            <span class="label" id="typeLabel"></span>
+            <span class="value" dir="auto"></span>
+          </div>
+          <div class="row" data-param="address" hidden>
+            <span class="label" id="locationLabel"></span>
+            <span class="value" dir="auto"></span>
+          </div>
+          <div class="row" data-param="created_at" hidden>
+            <span class="label" id="dateLabel"></span>
+            <span class="value" dir="ltr"></span>
+          </div>
+          <div class="row stack" data-param="description" hidden>
+            <span class="label" id="descLabel"></span>
+            <span class="value" dir="auto"></span>
+          </div>
+        </div>
+      </section>
+
       <p id="question"></p>
 
       <form id="form" method="POST" action="https://tawabeq.app.n8n.cloud/webhook-test/manager_descision">
@@ -171,6 +197,11 @@
       nameLabel: 'اسم العميل',
       phoneLabel: 'رقم الجوال',
       emailLabel: 'البريد الإلكتروني',
+      requestTitle: 'تفاصيل الطلب',
+      typeLabel: 'نوع الطلب',
+      locationLabel: 'الموقع',
+      dateLabel: 'تاريخ الطلب',
+      descLabel: 'وصف المشكلة',
       approveTitle: 'الاعتماد النهائي للطلب',
       rejectTitle: 'رفض الطلب',
       approveQ: 'وافق الموظف على هذا الطلب. هل تريد اعتماده؟ سيتم إبلاغ العميل.',
@@ -194,6 +225,11 @@
       nameLabel: 'Name',
       phoneLabel: 'Phone',
       emailLabel: 'Email',
+      requestTitle: 'Request details',
+      typeLabel: 'Request type',
+      locationLabel: 'Location',
+      dateLabel: 'Request date',
+      descLabel: 'Problem description',
       approveTitle: 'Final approval',
       rejectTitle: 'Reject request',
       approveQ: 'The employee approved this request. Do you want to give final approval? The customer will be notified.',
@@ -219,16 +255,17 @@
   document.documentElement.lang = lang;
   document.documentElement.dir = t.dir;
   ['badge', 'step1', 'step2', 'reqLabel', 'customerTitle', 'nameLabel',
-   'phoneLabel', 'emailLabel', 'successTitle', 'successText']
+   'phoneLabel', 'emailLabel', 'requestTitle', 'typeLabel', 'locationLabel',
+   'dateLabel', 'descLabel', 'successTitle', 'successText']
     .forEach((id) => { $(id).textContent = t[id]; });
 
-  // Fill the customer rows from the link; the section stays hidden if there is no data.
+  // Fill rows from the link; a section stays hidden if it has no data.
   document.querySelectorAll('[data-param]').forEach((row) => {
     const value = (p.get(row.dataset.param) || '').trim();
     if (!value) return;
     row.querySelector('.value').textContent = value;
     row.hidden = false;
-    $('customer').hidden = false;
+    row.closest('section').hidden = false;
   });
 
   const approve = decision === 'approve';
