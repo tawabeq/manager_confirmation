@@ -82,7 +82,6 @@
     .row[hidden] { display:none; }
     .label { color:var(--muted); }
     .value { font-weight:bold; word-break:break-word; min-width:0; }
-    .empty { font-size:14px; line-height:1.8; color:var(--muted); margin:0; padding:12px 0; }
 
     #question { font-size:15px; line-height:1.8; color:var(--muted); margin:0 0 22px; }
 
@@ -125,26 +124,23 @@
         </div>
       </div>
 
-      <h2 id="empTitle"></h2>
-      <div class="details">
-        <div class="row" data-param="employee" hidden>
-          <span class="label" id="nameLabel"></span>
-          <span class="value" dir="auto"></span>
+      <section id="customer" hidden>
+        <h2 id="customerTitle"></h2>
+        <div class="details">
+          <div class="row" data-param="customer_name" hidden>
+            <span class="label" id="nameLabel"></span>
+            <span class="value" dir="auto"></span>
+          </div>
+          <div class="row" data-param="customer_phone" hidden>
+            <span class="label" id="phoneLabel"></span>
+            <span class="value" dir="ltr"></span>
+          </div>
+          <div class="row" data-param="customer_email" hidden>
+            <span class="label" id="emailLabel"></span>
+            <span class="value" dir="ltr"></span>
+          </div>
         </div>
-        <div class="row" data-param="employee_id" hidden>
-          <span class="label" id="idLabel"></span>
-          <span class="value" dir="ltr"></span>
-        </div>
-        <div class="row" data-param="department" hidden>
-          <span class="label" id="deptLabel"></span>
-          <span class="value" dir="auto"></span>
-        </div>
-        <div class="row" data-param="employee_email" hidden>
-          <span class="label" id="emailLabel"></span>
-          <span class="value" dir="ltr"></span>
-        </div>
-        <p class="empty" id="noEmp" hidden></p>
-      </div>
+      </section>
 
       <p id="question"></p>
 
@@ -171,12 +167,10 @@
       step1: 'موافقة الموظف',
       step2: 'قرار المدير',
       reqLabel: 'رقم الطلب',
-      empTitle: 'بيانات الموظف',
-      nameLabel: 'اسم الموظف',
-      idLabel: 'الرقم الوظيفي',
-      deptLabel: 'القسم',
+      customerTitle: 'بيانات العميل',
+      nameLabel: 'اسم العميل',
+      phoneLabel: 'رقم الجوال',
       emailLabel: 'البريد الإلكتروني',
-      noEmp: 'لم تصل بيانات الموظف مع هذا الرابط.',
       approveTitle: 'الاعتماد النهائي للطلب',
       rejectTitle: 'رفض الطلب',
       approveQ: 'وافق الموظف على هذا الطلب. هل تريد اعتماده؟ سيتم إبلاغ العميل.',
@@ -196,12 +190,10 @@
       step1: 'Employee approved',
       step2: 'Manager decision',
       reqLabel: 'Request number',
-      empTitle: 'Employee details',
+      customerTitle: 'Customer details',
       nameLabel: 'Name',
-      idLabel: 'Employee ID',
-      deptLabel: 'Department',
+      phoneLabel: 'Phone',
       emailLabel: 'Email',
-      noEmp: 'No employee details were received with this link.',
       approveTitle: 'Final approval',
       rejectTitle: 'Reject request',
       approveQ: 'The employee approved this request. Do you want to give final approval? The customer will be notified.',
@@ -226,20 +218,18 @@
 
   document.documentElement.lang = lang;
   document.documentElement.dir = t.dir;
-  ['badge', 'step1', 'step2', 'reqLabel', 'empTitle', 'nameLabel', 'idLabel',
-   'deptLabel', 'emailLabel', 'noEmp', 'successTitle', 'successText']
+  ['badge', 'step1', 'step2', 'reqLabel', 'customerTitle', 'nameLabel',
+   'phoneLabel', 'emailLabel', 'successTitle', 'successText']
     .forEach((id) => { $(id).textContent = t[id]; });
 
-  // Fill the employee rows from the link; rows with no value stay hidden.
-  let hasEmployeeData = false;
+  // Fill the customer rows from the link; the section stays hidden if there is no data.
   document.querySelectorAll('[data-param]').forEach((row) => {
     const value = (p.get(row.dataset.param) || '').trim();
     if (!value) return;
     row.querySelector('.value').textContent = value;
     row.hidden = false;
-    hasEmployeeData = true;
+    $('customer').hidden = false;
   });
-  $('noEmp').hidden = hasEmployeeData;
 
   const approve = decision === 'approve';
   const form = $('form');
