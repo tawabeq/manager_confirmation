@@ -24,6 +24,7 @@
       align-items:center;
       justify-content:center;
       min-height:100vh;
+      height:auto;
       padding:16px;
       box-sizing:border-box;
     }
@@ -49,6 +50,7 @@
       margin-bottom:16px;
     }
     h1 { font-size:23px; margin:0 0 22px; }
+    h2 { font-size:13px; color:var(--gold); margin:0 0 8px; }
 
     .steps { display:flex; align-items:center; gap:10px; margin-bottom:24px; font-size:13px; }
     .step { display:flex; align-items:center; gap:8px; }
@@ -77,8 +79,10 @@
     }
     .row { display:flex; justify-content:space-between; gap:12px; padding:12px 0; font-size:14px; }
     .row + .row { border-top:1px solid var(--line); }
+    .row[hidden] { display:none; }
     .label { color:var(--muted); }
-    .value { font-weight:bold; word-break:break-word; }
+    .value { font-weight:bold; word-break:break-word; min-width:0; }
+    .empty { font-size:14px; line-height:1.8; color:var(--muted); margin:0; padding:12px 0; }
 
     #question { font-size:15px; line-height:1.8; color:var(--muted); margin:0 0 22px; }
 
@@ -119,10 +123,27 @@
           <span class="label" id="reqLabel"></span>
           <span class="value" id="req" dir="ltr"></span>
         </div>
-        <div class="row" id="empRow" hidden>
-          <span class="label" id="empLabel"></span>
-          <span class="value" id="emp" dir="auto"></span>
+      </div>
+
+      <h2 id="empTitle"></h2>
+      <div class="details">
+        <div class="row" data-param="employee" hidden>
+          <span class="label" id="nameLabel"></span>
+          <span class="value" dir="auto"></span>
         </div>
+        <div class="row" data-param="employee_id" hidden>
+          <span class="label" id="idLabel"></span>
+          <span class="value" dir="ltr"></span>
+        </div>
+        <div class="row" data-param="department" hidden>
+          <span class="label" id="deptLabel"></span>
+          <span class="value" dir="auto"></span>
+        </div>
+        <div class="row" data-param="employee_email" hidden>
+          <span class="label" id="emailLabel"></span>
+          <span class="value" dir="ltr"></span>
+        </div>
+        <p class="empty" id="noEmp" hidden></p>
       </div>
 
       <p id="question"></p>
@@ -150,7 +171,12 @@
       step1: 'موافقة الموظف',
       step2: 'قرار المدير',
       reqLabel: 'رقم الطلب',
-      empLabel: 'الموظف',
+      empTitle: 'بيانات الموظف',
+      nameLabel: 'اسم الموظف',
+      idLabel: 'الرقم الوظيفي',
+      deptLabel: 'القسم',
+      emailLabel: 'البريد الإلكتروني',
+      noEmp: 'لم تصل بيانات الموظف مع هذا الرابط.',
       approveTitle: 'الاعتماد النهائي للطلب',
       rejectTitle: 'رفض الطلب',
       approveQ: 'وافق الموظف على هذا الطلب. هل تريد اعتماده؟ سيتم إبلاغ العميل.',
@@ -170,7 +196,12 @@
       step1: 'Employee approved',
       step2: 'Manager decision',
       reqLabel: 'Request number',
-      empLabel: 'Employee',
+      empTitle: 'Employee details',
+      nameLabel: 'Name',
+      idLabel: 'Employee ID',
+      deptLabel: 'Department',
+      emailLabel: 'Email',
+      noEmp: 'No employee details were received with this link.',
       approveTitle: 'Final approval',
       rejectTitle: 'Reject request',
       approveQ: 'The employee approved this request. Do you want to give final approval? The customer will be notified.',
@@ -189,15 +220,26 @@
   const p = new URLSearchParams(window.location.search);
   const req = p.get('req') || '';
   const decision = p.get('decision') || '';
-  const employee = p.get('employee') || '';
   const lang = (p.get('language') || 'ar').toLowerCase() === 'en' ? 'en' : 'ar';
   const t = T[lang];
   const $ = (id) => document.getElementById(id);
 
   document.documentElement.lang = lang;
   document.documentElement.dir = t.dir;
-  ['badge', 'step1', 'step2', 'reqLabel', 'empLabel', 'successTitle', 'successText']
+  ['badge', 'step1', 'step2', 'reqLabel', 'empTitle', 'nameLabel', 'idLabel',
+   'deptLabel', 'emailLabel', 'noEmp', 'successTitle', 'successText']
     .forEach((id) => { $(id).textContent = t[id]; });
+
+  // Fill the employee rows from the link; rows with no value stay hidden.
+  let hasEmployeeData = false;
+  document.querySelectorAll('[data-param]').forEach((row) => {
+    const value = (p.get(row.dataset.param) || '').trim();
+    if (!value) return;
+    row.querySelector('.value').textContent = value;
+    row.hidden = false;
+    hasEmployeeData = true;
+  });
+  $('noEmp').hidden = hasEmployeeData;
 
   const approve = decision === 'approve';
   const form = $('form');
@@ -211,10 +253,6 @@
     errorEl.style.display = 'block';
   } else {
     $('req').textContent = req;
-    if (employee) {
-      $('emp').textContent = employee;
-      $('empRow').hidden = false;
-    }
     $('title').textContent = approve ? t.approveTitle : t.rejectTitle;
     $('question').textContent = approve ? t.approveQ : t.rejectQ;
     btn.textContent = approve ? t.approveBtn : t.rejectBtn;
